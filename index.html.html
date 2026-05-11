@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>عد تنازلي - امتحانات 2026</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #ffdce8;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Cairo', 'Tahoma', system-ui, sans-serif;
+      padding: 20px;
+      direction: rtl; /* الاتجاه من اليمين لليسار */
+    }
+
+    .card {
+      background: #fff2f7;
+      border-radius: 70px;
+      padding: 2.5rem 2rem 2.8rem;
+      max-width: 750px;
+      width: 100%;
+      box-shadow: 0 20px 35px rgba(200, 80, 120, 0.15);
+      text-align: center;
+      border: 1px solid #fbc4d4;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 22px;
+      margin: 10px 0 35px;
+      /* ترتيب طبيعي من اليمين إلى اليسار: الثواني أولاً ثم الدقائق ثم الساعات ثم الأيام؟ لا!
+         المطلوب: الأيام على اليمين، البداية من اليمين، أي أول عنصر يكون الأيام، ثم الساعات، ثم الدقائق، ثم الثواني.
+         في الـ flex العادي بالـ RTL، أول عنصر في الـ HTML يظهر أقصى اليمين.
+         لذلك سنرتب الـ divs في الـ HTML كالتالي: أيام، ساعات، دقائق، ثواني.
+         هذا يجعل الأيام في أقصى اليمين (البداية من اليمين)، والساعات بجانبه، ثم الدقائق، ثم الثواني في أقصى اليسار.
+      */
+    }
+
+    .time-box {
+      background: #ffffff;
+      padding: 1.2rem 1rem;
+      border-radius: 50px;
+      min-width: 105px;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid #ffbfd0;
+    }
+
+    .num {
+      font-size: 4rem;
+      font-weight: 800;
+      color: #c73e66;
+      font-family: monospace;
+      line-height: 1;
+    }
+
+    .unit {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #b34e6e;
+      display: block;
+      margin-top: 6px;
+    }
+
+    .quote-box {
+      background: #ffecf2;
+      border-radius: 55px;
+      padding: 40px 30px;
+      margin: 20px 0 20px;
+      box-shadow: 0 8px 20px rgba(170, 70, 100, 0.1);
+      border: 1px solid #f7b0c4;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* الإيموجي الثابت تمامًا — لا حركة، لا تغيير */
+    .sticker {
+      font-size: 2rem;
+      margin-bottom: 12px;
+      opacity: 1;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      transform: translateZ(0);
+    }
+
+    .quote-text {
+      font-size: 1.7rem;
+      font-weight: 500;
+      color: #9e3357;
+      line-height: 1.6;
+      font-family: 'Cairo', 'Segoe UI', sans-serif;
+      transition: opacity 0.2s ease;
+    }
+
+    .footer-note {
+      margin-top: 25px;
+      font-size: 0.9rem;
+      color: #d47a99;
+    }
+
+    @media (max-width: 550px) {
+      .time-box {
+        min-width: 75px;
+        padding: 0.8rem 0.3rem;
+      }
+      .num {
+        font-size: 2.3rem;
+      }
+      .quote-text {
+        font-size: 1.2rem;
+      }
+      .quote-box {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  
+  <div class="countdown">
+    <!-- الترتيب من اليمين إلى اليسار كما هو مطلوب:
+         الأيام في أقصى اليمين (أول عنصر في الـ RTL)، ثم الساعات، ثم الدقائق، ثم الثواني في أقصى اليسار -->
+    <div class="time-box">
+      <div class="num" id="days">00</div>
+      <span class="unit">أيام</span>
+    </div>
+    <div class="time-box">
+      <div class="num" id="hours">00</div>
+      <span class="unit">ساعات</span>
+    </div>
+    <div class="time-box">
+      <div class="num" id="minutes">00</div>
+      <span class="unit">دقائق</span>
+    </div>
+    <div class="time-box">
+      <div class="num" id="seconds">00</div>
+      <span class="unit">ثواني</span>
+    </div>
+  </div>
+
+  <div class="quote-box">
+    <!-- الإيموجي الثابت تمامًا -->
+    <div class="sticker" aria-label="رمز الحب الثابت">💗</div>
+    <div class="quote-text" id="dailyQuote">
+      أنت قادرة على تحقيق الحلم
+    </div>
+  </div>
+
+  <div class="footer-note">
+    كل يوم خطوة أقرب لنجاحك
+  </div>
+</div>
+
+<script>
+  // ========================
+  // 1. تاريخ الامتحان: 4 يوليو 2026 الساعة 8:00 صباحًا
+  // ========================
+  const examDate = new Date(2026, 6, 4, 8, 0, 0);
+  
+  const daysSpan = document.getElementById('days');
+  const hoursSpan = document.getElementById('hours');
+  const minutesSpan = document.getElementById('minutes');
+  const secondsSpan = document.getElementById('seconds');
+  const quoteElement = document.getElementById('dailyQuote');
+
+  // ========================
+  // 2. العد التنازلي (تحديث كل ثانية)
+  // ========================
+  function updateTimer() {
+    const now = new Date().getTime();
+    const distance = examDate - now;
+
+    if (distance <= 0) {
+      daysSpan.innerText = '00';
+      hoursSpan.innerText = '00';
+      minutesSpan.innerText = '00';
+      secondsSpan.innerText = '00';
+      quoteElement.innerText = 'الامتحانات بدأت! أنت بطلة';
+      clearInterval(timerInterval);
+      return;
+    }
+
+    const totalSeconds = Math.floor(distance / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    daysSpan.innerText = days < 10 ? '0' + days : days;
+    hoursSpan.innerText = hours < 10 ? '0' + hours : hours;
+    minutesSpan.innerText = minutes < 10 ? '0' + minutes : minutes;
+    secondsSpan.innerText = seconds < 10 ? '0' + seconds : seconds;
+  }
+
+  const timerInterval = setInterval(updateTimer, 1000);
+  updateTimer();
+
+  // ========================
+  // 3. قائمة العبارات التحفيزية (تتغير كل ساعة بالضبط)
+  // ========================
+  const encouragingQuotes = [
+    "أنت قادرة على تحقيق المستحيل، ابدأي بثقة وتوكل على الله",
+    "كل ساعة تذاكرينها تقربك من حلمك الجميل",
+    "النجاح يبدأ بخطوة صغيرة، وأنت قادرة على أول خطوة",
+    "لا تقارني نفسك بأحد.. أنت رائعة وفريدة",
+    "ثقي بقدراتك، أنت أقوى مما تظنين",
+    "التوكل على الله أولاً ثم التنظيم والمذاكرة",
+    "ركزي على هدفك، والباقي سيكون سهلاً بإذن الله",
+    "كل مجتهدة لها نصيب.. وأنت تستحقين الأفضل",
+    "لا تنتظري الكمال.. افعلي الأفضل ثم الأفضل",
+    "الراحة بعد التعب أجمل.. واصلي بلا توقف",
+    "تذكري: النجاح يبدأ بعقل إيجابي وقلب شغوف",
+    "أنت تستحقين التفوق.. امنحي نفسك فرصة النجاح"
+  ];
+
+  // ========================
+  // 4. منبه طويل وعريض: نغمة ممتدة (أكثر من 3 ثوانٍ) تشبه الرنين الطويل
+  // ========================
+  
+  let globalAudioContext = null;
+  
+  function getAudioContext() {
+    if (!globalAudioContext) {
+      try {
+        globalAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+      } catch(e) {
+        console.warn("Web Audio API غير مدعومة");
+        return null;
+      }
+    }
+    return globalAudioContext;
+  }
+  
+  // منبه طويل جدًا وواضح (أكثر من 4 ثوانٍ مع ترددات متعددة)
+  function playLongAlarmSound() {
+    try {
+      let ctx = getAudioContext();
+      if (!ctx) return;
+      
+      const playSound = () => {
+        const now = ctx.currentTime;
+        
+        // الصوت الرئيسي الأول (باس طويل)
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.value = 720;
+        gain1.gain.value = 0.38;
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        
+        // نغمة ثانية متوسطة
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.value = 560;
+        gain2.gain.value = 0.26;
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        
+        // نغمة ثالثة عالية للوضوح
+        const osc3 = ctx.createOscillator();
+        const gain3 = ctx.createGain();
+        osc3.type = 'sine';
+        osc3.frequency.value = 990;
+        gain3.gain.value = 0.22;
+        osc3.connect(gain3);
+        gain3.connect(ctx.destination);
+        
+        // نغمة رابعة تعطي عمقًا للمنبه الطويل
+        const osc4 = ctx.createOscillator();
+        const gain4 = ctx.createGain();
+        osc4.type = 'sawtooth';
+        osc4.frequency.value = 410;
+        gain4.gain.value = 0.18;
+        osc4.connect(gain4);
+        gain4.connect(ctx.destination);
+        
+        // تغييرات التردد بمرور الوقت ليبقى الصوت طويلاً ومستمرًا
+        osc1.frequency.exponentialRampToValue(480, now + 3.0);
+        osc2.frequency.exponentialRampToValue(400, now + 2.8);
+        osc3.frequency.exponentialRampToValue(820, now + 2.5);
+        osc4.frequency.exponentialRampToValue(350, now + 3.2);
+        
+        // التحكم في مستوى الصوت (ينخفض ببطء شديد ليبقى الصوت طويلاً)
+        gain1.gain.setValueAtTime(0.38, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+        gain2.gain.setValueAtTime(0.28, now);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 4.0);
+        gain3.gain.setValueAtTime(0.24, now);
+        gain3.gain.exponentialRampToValueAtTime(0.001, now + 3.8);
+        gain4.gain.setValueAtTime(0.20, now);
+        gain4.gain.exponentialRampToValueAtTime(0.001, now + 4.1);
+        
+        osc1.start(now);
+        osc2.start(now);
+        osc3.start(now);
+        osc4.start(now);
+        
+        osc1.stop(now + 4.3);
+        osc2.stop(now + 4.2);
+        osc3.stop(now + 4.0);
+        osc4.stop(now + 4.4);
+        
+        // نبضة منبه نهائية قصيرة لتأكيد الصوت
+        const finalBeep = ctx.createOscillator();
+        const beepGain = ctx.createGain();
+        finalBeep.type = 'square';
+        finalBeep.frequency.value = 1300;
+        beepGain.gain.value = 0.2;
+        finalBeep.connect(beepGain);
+        beepGain.connect(ctx.destination);
+        finalBeep.start(now + 2.2);
+        beepGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+        finalBeep.stop(now + 2.7);
+      };
+      
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          playSound();
+        }).catch(e => console.log("تعذر استئناف الصوت:", e));
+      } else {
+        playSound();
+      }
+    } catch(e) {
+      console.warn("لا يمكن تشغيل المنبه الطويل:", e);
+    }
+  }
+  
+  // ========================
+  // 5. آلية أوتوماتيكية: كل ساعة بالضبط -> منبه طويل + تغيير الرسالة مرة واحدة
+  // ========================
+  
+  let lastNotifiedHour = -1;
+  let lastChangedQuoteHour = -1;
+  
+  function updateQuoteRandomly() {
+    const randomIndex = Math.floor(Math.random() * encouragingQuotes.length);
+    quoteElement.innerHTML = encouragingQuotes[randomIndex];
+  }
+  
+  function checkHourlyEvents() {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    const currentSecond = now.getSeconds();
+    
+    const isExactHourStart = (currentMinute === 0 && currentSecond === 0);
+    
+    if (isExactHourStart) {
+      // المنبه الطويل العريض يشتغل أوتوماتيك كل ساعة
+      if (lastNotifiedHour !== currentHour) {
+        lastNotifiedHour = currentHour;
+        playLongAlarmSound();
+      }
+      // تغيير الرسالة مرة واحدة كل ساعة
+      if (lastChangedQuoteHour !== currentHour) {
+        lastChangedQuoteHour = currentHour;
+        updateQuoteRandomly();
+      }
+    } else {
+      // ضمان تغيير العبارة حتى لو فاتت بداية الساعة لأي سبب (لكن المنبه يشتغل فقط عند بدايتها)
+      if (lastChangedQuoteHour !== currentHour) {
+        lastChangedQuoteHour = currentHour;
+        updateQuoteRandomly();
+        // حالة نادرة: إذا كنا في أول ثواني الساعة ولكن لم نلتقط شرط الصفر بدقة، نشتغل المنبه أيضًا تعزيزًا
+        if (lastNotifiedHour !== currentHour && currentMinute === 0 && currentSecond < 3) {
+          lastNotifiedHour = currentHour;
+          playLongAlarmSound();
+        }
+      }
+    }
+  }
+  
+  // مراقبة دقيقة كل 200 ميللي ثانية لالتقاط لحظة بداية الساعة
+  setInterval(checkHourlyEvents, 200);
+  
+  // ========================
+  // 6. تعيين عبارة أولية عشوائية عند التحميل
+  // ========================
+  const initialIdx = Math.floor(Math.random() * encouragingQuotes.length);
+  quoteElement.innerHTML = encouragingQuotes[initialIdx];
+  
+  // ========================
+  // 7. تفعيل الصوت التلقائي للمنبهات المستقبلية (لضمان عملها على الجهاز المحلي)
+  //    مع الحفاظ على التصميم النظيف وعدم وجود شارة "منبه كل ساعة"
+  // ========================
+  setTimeout(() => {
+    const activationMessage = document.createElement('div');
+    activationMessage.style.position = 'fixed';
+    activationMessage.style.bottom = '20px';
+    activationMessage.style.left = '20px';
+    activationMessage.style.backgroundColor = '#ffa5be';
+    activationMessage.style.color = '#4a1e2e';
+    activationMessage.style.padding = '10px 22px';
+    activationMessage.style.borderRadius = '50px';
+    activationMessage.style.fontSize = '14px';
+    activationMessage.style.zIndex = '9999';
+    activationMessage.style.fontFamily = 'Cairo, sans-serif';
+    activationMessage.style.fontWeight = 'bold';
+    activationMessage.style.boxShadow = '0 5px 15px rgba(0,0,0,0.1)';
+    activationMessage.style.cursor = 'pointer';
+    activationMessage.style.border = '1px solid #ff779b';
+    activationMessage.style.backdropFilter = 'blur(2px)';
+    activationMessage.innerHTML = '🔊 اضغط لتفعيل المنبه (مرة واحدة)';
+    
+    const enableAudio = () => {
+      try {
+        const ctx = getAudioContext();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            // اختبار صوتي قصير جداً
+            const testCtx = getAudioContext();
+            if (testCtx) {
+              const osc = testCtx.createOscillator();
+              const gain = testCtx.createGain();
+              osc.connect(gain);
+              gain.connect(testCtx.destination);
+              osc.frequency.value = 680;
+              gain.gain.value = 0.1;
+              osc.start();
+              gain.gain.exponentialRampToValueAtTime(0.0001, testCtx.currentTime + 0.3);
+              osc.stop(testCtx.currentTime + 0.3);
+            }
+          }).catch(e=>{});
+        } else if (ctx) {
+          const testCtx = ctx;
+          const osc = testCtx.createOscillator();
+          const gain = testCtx.createGain();
+          osc.connect(gain);
+          gain.connect(testCtx.destination);
+          osc.frequency.value = 680;
+          gain.gain.value = 0.1;
+          osc.start();
+          gain.gain.exponentialRampToValueAtTime(0.0001, testCtx.currentTime + 0.3);
+          osc.stop(testCtx.currentTime + 0.3);
+        }
+      } catch(e) {}
+      if (activationMessage && activationMessage.parentNode) {
+        activationMessage.remove();
+      }
+    };
+    
+    activationMessage.onclick = enableAudio;
+    document.body.appendChild(activationMessage);
+    
+    // بعد 12 ثانية تختفي الرسالة مع محاولة تفعيل خفيفة
+    setTimeout(() => {
+      if (activationMessage && activationMessage.parentNode) {
+        try {
+          const ctx = getAudioContext();
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(e=>{});
+          }
+        } catch(e) {}
+        activationMessage.style.opacity = '0';
+        setTimeout(() => {
+          if (activationMessage.parentNode) activationMessage.remove();
+        }, 500);
+      }
+    }, 12000);
+  }, 800);
+  
+  // تأكيد: الإيموجي ثابت تماماً، والمنبه الطويل يعمل كل ساعة أوتوماتيكياً، والترتيب: الأيام في أقصى اليمين (بداية من اليمين)
+  console.log("✅ تم التحميل: الأيام على اليمين، الثواني على اليسار، منبه طويل كل ساعة، إيموجي ثابت 💗");
+</script>
+</body>
+</html>
